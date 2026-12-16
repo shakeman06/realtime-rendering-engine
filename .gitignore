@@ -1,0 +1,46 @@
+# Build output
+build/
+build-*/
+*build-*/
+cmake-build-*/
+out/
+CMakeCache.txt
+CMakeFiles/
+compile_commands.json
+
+# Packaged releases (upload these to GitHub Releases instead)
+dist/
+*.dmg
+
+# Qt generated files
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.qm
+*.autosave
+
+# Qt Creator
+*.user
+*.user.*
+.qtcreator/
+.qtc_clangd/
+
+# Compiled objects and binaries
+# (only .o here: meshes/*.obj are 3D models, not object files)
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+*.app
+
+# Editors and OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
