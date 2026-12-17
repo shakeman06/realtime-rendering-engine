@@ -22,8 +22,7 @@ A real-time OpenGL renderer in C++ and Qt 6 with HDR bloom, an ASCII art filter,
 | `scenefiles/mushroom_forest_instanced.json` | Instanced OBJ mushrooms, hundreds of L-system plants and spore particles. Loads at startup. |
 | `scenefiles/neon_reactor.json` | Emissive walls and point lights, a good scene for bloom and tone mapping. |
 
-![Mushroom forest with effects off](docs/media/forest_plain.png)
-![Mushroom forest with bloom, tone mapping and ASCII on](docs/media/forest_all_effects.png)
+<img src="docs/media/forest_plain.png" alt="Mushroom forest with effects off" width="49%"> <img src="docs/media/forest_all_effects.png" alt="Mushroom forest with bloom, tone mapping and ASCII on" width="49%">
 
 Use **Load Scene** in the sidebar to switch between them.
 
