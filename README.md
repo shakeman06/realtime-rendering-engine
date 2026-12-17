@@ -134,7 +134,9 @@ A prebuilt macOS app is on the [Releases](https://github.com/shakeman06/realtime
 
 The app is not notarized, so macOS blocks it the first time. Open **System Settings → Privacy & Security** and click **Open Anyway**.
 
-There is no Windows download.
+Download [RealtimeRenderingEngine-Windows.zip](https://github.com/shakeman06/realtime-rendering-engine/releases/latest/download/RealtimeRenderingEngine-Windows.zip), extract it and double-click `RealtimeRenderingEngine.exe`.
+
+If Windows says "Windows protected your PC" and you trust the download, click **More info**, then **Run anyway**.
 
 ## Contributors
 
