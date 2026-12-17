@@ -117,7 +117,7 @@ if (WIN32)
 endif()
 
 if (MSVC)
-  target_compile_definitions(${PROJECT_NAME} PRIVATE _USE_MATH_DEFINES NOMINMAX)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE _USE_MATH_DEFINES NOMINMAX TINYOBJLOADER_DISABLE_FAST_FLOAT)
   target_compile_options(${PROJECT_NAME} PRIVATE /utf-8)
 elseif (MSYS OR MINGW)
   set(CMAKE_CXX_FLAGS "-Wno-volatile")
