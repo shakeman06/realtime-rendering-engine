@@ -2,8 +2,6 @@
 
 A real-time OpenGL renderer in C++ and Qt 6 with HDR bloom, an ASCII art filter, GPU-instanced L-system plants and particles.
 
-![Neon reactor scene with effects off, bloom on and ASCII on](docs/media/neon_reactor_strip.png)
-
 ## Features
 
 - **HDR bloom.** The scene renders to a floating point buffer. A bright pass keeps pixels above a threshold, a ping-pong Gaussian blur spreads them, and the result is added back to the image.
@@ -23,6 +21,8 @@ A real-time OpenGL renderer in C++ and Qt 6 with HDR bloom, an ASCII art filter,
 | `scenefiles/neon_reactor.json` | Emissive walls and point lights, a good scene for bloom and tone mapping. |
 
 <img src="docs/media/forest_plain.png" alt="Mushroom forest with effects off" width="49%"> <img src="docs/media/forest_all_effects.png" alt="Mushroom forest with bloom, tone mapping and ASCII on" width="49%">
+
+![Neon reactor scene with effects off, bloom on and ASCII on](docs/media/neon_reactor_strip.png)
 
 Use **Load Scene** in the sidebar to switch between them.
 
