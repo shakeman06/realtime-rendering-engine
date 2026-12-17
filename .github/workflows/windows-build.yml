@@ -1,0 +1,77 @@
+name: Windows build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up x64 MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.3'
+          arch: win64_msvc2022_64
+
+      - name: Configure Release
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl `
+            "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR"
+
+      - name: Build Release
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Deploy Qt, runtime and assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $stage = (New-Item -ItemType Directory -Path package).FullName
+          Copy-Item build/RealtimeRenderingEngine.exe $stage
+          windeployqt --release --no-compiler-runtime --no-translations "$stage/RealtimeRenderingEngine.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'windeployqt failed' }
+
+          # Use the redistributable x64 CRT so the ZIP needs no installer.
+          $crt = Get-ChildItem "$env:VCToolsRedistDir/x64/Microsoft.VC*.CRT/*.dll" -File
+          if (!$crt) { throw 'MSVC x64 redistributable DLLs not found' }
+          $crt | Copy-Item -Destination $stage
+          $assets = 'scenefiles', 'meshes', 'shaders', 'textures'
+          Copy-Item -Path $assets -Destination $stage -Recurse
+
+          $required = @(
+            'RealtimeRenderingEngine.exe', 'platforms/qwindows.dll',
+            'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll',
+            'Qt6OpenGL.dll', 'Qt6OpenGLWidgets.dll',
+            'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll',
+            'scenefiles/mushroom_forest_instanced.json'
+          )
+          $required += git ls-files -- $assets
+          if ($LASTEXITCODE -ne 0) { throw 'Could not enumerate tracked assets' }
+          $zip = Join-Path $PWD 'RealtimeRenderingEngine-Windows.zip'
+          [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
+          $archive = [IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            foreach ($path in $required) {
+              if ($archive.GetEntry($path).Length -le 0) { throw "Missing or empty file in ZIP: $path" }
+            }
+          } finally {
+            $archive.Dispose()
+          }
+
+      - name: Upload Windows ZIP
+        uses: actions/upload-artifact@v7
+        with:
+          path: RealtimeRenderingEngine-Windows.zip
+          archive: false
+          if-no-files-found: error

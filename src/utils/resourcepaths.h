@@ -2,5 +2,5 @@
 
 #include <QString>
 
-// folder holding the sample scenes: inside the .app bundle when packaged, else the source tree
+// Sample scenes live in the macOS bundle or beside the Windows exe, with a source tree fallback.
 QString sceneDirectory();

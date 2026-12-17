@@ -3,11 +3,13 @@
 
 #include "glm/gtc/type_ptr.hpp"
 
+#include <cmath>
 #include <cstring>
 #include <iostream>
-#include <filesystem>
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 
 ScenefileReader::ScenefileReader(const std::string &name) {
@@ -798,7 +800,7 @@ bool ScenefileReader::parsePrimitive(const QJsonObject &prim, SceneNode *node) {
     mat.cDiffuse.r = mat.cDiffuse.g = mat.cDiffuse.b = 1;
     node->primitives.push_back(primitive);
 
-    std::filesystem::path basepath = std::filesystem::path(file_name).parent_path();
+    const QDir basepath = QFileInfo(QString::fromStdString(file_name)).dir();
     if (primType == "sphere")
         primitive->type = PrimitiveType::PRIMITIVE_SPHERE;
     else if (primType == "cube")
@@ -818,8 +820,7 @@ bool ScenefileReader::parsePrimitive(const QJsonObject &prim, SceneNode *node) {
             return false;
         }
 
-        std::filesystem::path relativePath(prim["meshFile"].toString().toStdString());
-        primitive->meshfile = (basepath / relativePath).string();
+        primitive->meshfile = basepath.filePath(prim["meshFile"].toString()).toStdString();
     }
     // generated with Claude (start)
     else if (primType == "lsystem") {
@@ -999,9 +1000,7 @@ bool ScenefileReader::parsePrimitive(const QJsonObject &prim, SceneNode *node) {
             std::cout << "primitive textureFile must be of type string" << std::endl;
             return false;
         }
-        std::filesystem::path fileRelativePath(prim["textureFile"].toString().toStdString());
-
-        mat.textureMap.filename = (basepath / fileRelativePath).string();
+        mat.textureMap.filename = basepath.filePath(prim["textureFile"].toString()).toStdString();
         mat.textureMap.repeatU = prim.contains("textureU") && prim["textureU"].isDouble() ? prim["textureU"].toDouble() : 1;
         mat.textureMap.repeatV = prim.contains("textureV") && prim["textureV"].isDouble() ? prim["textureV"].toDouble() : 1;
         mat.textureMap.isUsed = true;
@@ -1012,9 +1011,7 @@ bool ScenefileReader::parsePrimitive(const QJsonObject &prim, SceneNode *node) {
             std::cout << "primitive bumpMapFile must be of type string" << std::endl;
             return false;
         }
-        std::filesystem::path fileRelativePath(prim["bumpMapFile"].toString().toStdString());
-
-        mat.bumpMap.filename = (basepath / fileRelativePath).string();
+        mat.bumpMap.filename = basepath.filePath(prim["bumpMapFile"].toString()).toStdString();
         mat.bumpMap.repeatU = prim.contains("bumpMapU") && prim["bumpMapU"].isDouble() ? prim["bumpMapU"].toDouble() : 1;
         mat.bumpMap.repeatV = prim.contains("bumpMapV") && prim["bumpMapV"].isDouble() ? prim["bumpMapV"].toDouble() : 1;
         mat.bumpMap.isUsed = true;

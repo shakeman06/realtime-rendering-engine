@@ -4,11 +4,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
 #include <set>
 #include <sstream>
+
+#include <QFileInfo>
 
 // Reads each .mtl next to the .obj and remembers which keys every material sets,
 // so a value the .mtl leaves out falls back to the scene material instead of black
@@ -18,7 +21,7 @@ public:
 
     bool operator()(const std::string &matId, std::vector<tinyobj::material_t> *materials,
                     std::map<std::string, int> *matMap, std::string *warn, std::string *err) override {
-        std::ifstream file(m_baseDir + matId);
+        std::ifstream file(QFileInfo(QString::fromStdString(m_baseDir + matId)).filesystemFilePath());
         if (!file) {
             if (warn) *warn += "material file \"" + matId + "\" not found\n";
             return false;
@@ -64,7 +67,7 @@ struct Triangle {
 };
 
 std::vector<MeshPart> loadMeshParts(const std::string &path) {
-    std::ifstream objFile(path);
+    std::ifstream objFile(QFileInfo(QString::fromStdString(path)).filesystemFilePath());
     if (!objFile) {
         std::cerr << "Mesh error: cannot open \"" << path << "\"" << std::endl;
         return {};
